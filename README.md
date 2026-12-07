@@ -1,34 +1,196 @@
-# ⚗️ ChemClicks
+<p align="center">
+  <img src="public/favicon.svg" alt="ChemClicks logo" width="120" height="120" />
+</p>
 
-> *Chemistry education, one click at a time.*
+<h1 align="center">ChemClicks</h1>
 
-![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=flat-square&logo=typescript)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38BDF8?style=flat-square&logo=tailwindcss)
-![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=flat-square&logo=supabase)
-![License](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)
+<p align="center">
+  <em>Chemistry education, one click at a time.</em><br />
+  Built by <strong>Team Byte Me</strong> · CSC 190/191 Senior Project · California State University, Sacramento
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/TypeScript-6-3178C6?style=flat-square&logo=typescript" alt="TypeScript 6" />
+  <img src="https://img.shields.io/badge/Tailwind-4-38BDF8?style=flat-square&logo=tailwindcss" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=flat-square&logo=supabase" alt="Supabase" />
+  <img src="https://img.shields.io/badge/Hosted%20on-Vercel-000000?style=flat-square&logo=vercel" alt="Vercel" />
+  <img src="https://img.shields.io/badge/License-MIT-yellow?style=flat-square" alt="MIT License" />
+</p>
 
 ---
 
-## 📖 Synopsis
+## 📑 Table of Contents
 
-**ChemClicks** is an interactive chemistry education web application built for students and instructors at the college level. The platform allows students to explore chemical concepts through click-driven modules — bridging the gap between passive reading and hands-on lab work. Instructors can assign modules, track progress, and assess understanding through built-in quizzes and simulations.
-
-ChemClicks is developed as a senior capstone project at **California State University, Sacramento** for **CSC 190/191**.
+- [About the Project](#-about-the-project)
+- [Features](#-features)
+- [Screenshots](#️-screenshots)
+- [Team Members](#-team-members)
+- [Tech Stack](#️-tech-stack)
+- [Entity Relationship Diagram](#️-entity-relationship-diagram)
+- [Download, Setup & Run](#-download-setup--run)
+- [Testing](#-testing)
+- [Deployment](#-deployment)
+- [Contributing](#-contributing)
+- [Resources](#-resources)
+- [License](#-license)
 
 ---
 
-## 🖼️ Screenshots & Prototypes
+## 📖 About the Project
 
-> *Prototype images and wireframes will be added here upon completion of the UI design phase.*
+**ChemClicks** is an interactive, web-based chemistry learning platform for introductory chemistry classrooms. Students work through guided, click-driven explorations, including building Bohr models for the first 20 elements, drawing Lewis dot structures for covalent and ionic compounds, and reading rulers and graduated cylinders in a measurement lab. After each exploration they take a server-graded quiz. Teachers create classes, share a classroom code, approve students, assign activities with optional open and close dates, and watch student progress and quiz results update live.
 
-| View | Preview |
+**Why we built it:** chemistry students often move straight from passive reading to hands-on lab work, with little in between to help them picture abstract ideas like electron shells, valence electrons, or measurement uncertainty. ChemClicks fills that gap with low-stakes, visual practice that students can repeat as often as they like. It also gives instructors one place to assign that practice and see who has finished it, without spreadsheets or paper worksheets. Students sign in with only a Student ID and classroom code, so no student email or password is needed.
+
+---
+
+## ✨ Features
+
+| For students | For teachers |
+|--------------|--------------|
+| Join a class with a Student ID and classroom code (no password) | Create an account with email verification and password reset |
+| **My assignments** work queue grouped by status | Create classes with a 6-character code (typed or generated) |
+| Start, resume, and finish interactive explorations | Approve pending students individually or all at once |
+| Server-graded Bohr, Lewis, and Measurement quizzes | Assign activities with optional opening and closing dates |
+| Saved attempt and quiz history for each assignment | Live progress summaries and per-student attempt history |
+| Untracked **Practice labs** for free exploration | Disable a class while keeping its roster and history |
+
+**Learning modules**
+
+- ⚛️ **Bohr Models** — choose any of elements 1–20 to see its nucleus and electron shells, then explore stability and ionic charge by adjusting protons and electrons.
+- 🧪 **Lewis Structures** — Lewis dot diagrams alongside a mini Bohr model, covalent molecules (H₂, O₂, N₂, H₂O, CO₂, NH₃, CH₄, and more) with single, double, and triple bonds, and charge-balanced ionic compounds (NaCl, MgO, CaF₂, Al₂O₃).
+- 📏 **Measurement Lab** — read a ruler to the tenths and hundredths place, and read a graduated cylinder at the bottom of the meniscus.
+
+---
+
+## 🖼️ Screenshots
+
+### Public pages
+
+#### Landing page
+The public home page introduces the three learning modules and explains how teachers and students get started.
+
+![ChemClicks landing page](public/screenshots/landing.png)
+
+#### Teacher sign-in
+Teachers sign in with a verified email and password. Links for account creation and password reset are on the same card.
+
+![Teacher login page](public/screenshots/teacher-login.png)
+
+#### Student sign-in
+Students sign in with only the Student ID their teacher gave them and the classroom code. No email or password is required.
+
+![Student login page](public/screenshots/student-login.png)
+
+#### Joining a class
+New students register with their name, Student ID, and classroom code. Their account stays pending until the teacher approves it.
+
+![Join a class page](public/screenshots/join-class.png)
+
+#### Classroom help
+A built-in help page walks students and teachers through the full workflow, including how progress and quiz scores are saved.
+
+![Classroom help page](public/screenshots/help.png)
+
+### Teacher experience
+
+#### Classrooms dashboard
+Teachers see every class they own on the left. Selecting a class shows its classroom code (with a copy button), the pending and active student roster, and a control to disable the class.
+
+![Teacher classrooms dashboard](public/screenshots/teacher-dashboard.png)
+
+#### Assigning activities
+Further down the dashboard, teachers pick an activity from the catalog, set optional opening and closing times, and manage the activities already assigned to the class.
+
+![Assign an activity panel](public/screenshots/teacher-dashboard-activities.png)
+
+#### Student progress for an activity
+Each assigned activity has its own progress page. It shows how many students have completed it and each student's exploration and quiz attempts, and it updates live.
+
+![Activity student progress page](public/screenshots/teacher-activity-progress.png)
+
+#### Creating a class
+Teachers name the class, add an optional section, and type or generate a six-character classroom code.
+
+![Add a class form](public/screenshots/teacher-create-class.png)
+
+### Student experience
+
+#### My assignments
+After signing in, students see their work queue grouped by status, with buttons to start or resume an exploration and to take the quiz.
+
+![Student My assignments page](public/screenshots/student-assignments.png)
+
+#### An assignment
+An assignment page states the goal, records participation when the student starts and finishes the exploration, and includes the interactive module below.
+
+![Student assignment page](public/screenshots/student-assignment.png)
+
+### Practice labs
+
+#### Labs index
+Both students and teachers can open untracked practice labs to explore freely, without an assignment or quiz.
+
+![Practice labs index](public/screenshots/labs-index.png)
+
+#### Bohr Model lab
+Students choose any of the first 20 elements and see its proton, valence-electron, and shell counts next to an interactive Bohr diagram.
+
+![Bohr model lab](public/screenshots/lab-bohr.png)
+
+#### Lewis Structures lab
+A Bohr model of the selected element sits beside its Lewis dot diagram, which shows only the valence electrons. Ionic and covalent bonding sections follow further down.
+
+![Lewis structures lab](public/screenshots/lab-lewis.png)
+
+#### Measurement lab
+Students drag the cursor along a ruler, or use the arrow keys, to measure to the nearest tenth of a centimeter. They then move on to a finer ruler and a graduated cylinder.
+
+![Measurement lab](public/screenshots/lab-measurement.png)
+
+### Early UI prototypes
+Landing page mockups from the CSC 190 design phase:
+
+| Prototype 1 | Prototype 2 |
+|-------------|-------------|
+| ![Landing mockup 1](public/mockups/landing_1.png) | ![Landing mockup 2](public/mockups/landing_2.png) |
+
+---
+
+## 👥 Team Members
+
+**Team Byte Me**
+
+| Name | Contact |
 |------|---------|
-| Landing Page | ![Landing 1](public/mockups/landing_1.png)|  
-|  | ![Landing 2](public/mockups/landing_2.png)|
-| Student Dashboard | `public/mockups/dashboard.png` *(placeholder)* |
-| Quiz Module | `public/mockups/quiz.png` *(placeholder)* |
-| Instructor View | `public/mockups/instructor.png` *(placeholder)* |
+| Tino Widrin | [@ll-twidrin-ll](https://github.com/ll-twidrin-ll) · twidrin@csus.edu |
+| Derick Tolentino | [@DerickT02](https://github.com/DerickT02) · dtolentino@csus.edu |
+| Alejandro Oropeza | [@arcTanMyAngle](https://github.com/arcTanMyAngle) · aoropeza3@csus.edu |
+| Solomon Lee | [@solo-alu](https://github.com/solo-alu) · solomonlee@csus.edu |
+| Caeden Harper | [@CaedenHarper](https://github.com/CaedenHarper) · caedenharper@csus.edu |
+| Anh Ha | [@anha-cs](https://github.com/anha-cs) · anha@csus.edu |
+| Nicholas Eovva | [@ImRuliad](https://github.com/ImRuliad) · nicholaseovva@csus.edu |
+| Zac Bemis | [@zacbemis](https://github.com/zacbemis) · zacbemis@csus.edu |
+
+To report a bug or ask a question, open an issue on the [ChemClicks issue tracker](https://github.com/DerickT02/chemclicks/issues).
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Framework | [Next.js 16](https://nextjs.org/) (App Router), React 19 |
+| Language | TypeScript 6 (strict) |
+| Styling | Tailwind CSS 4 |
+| Database | Supabase (PostgreSQL) |
+| Auth | Supabase Auth (`@supabase/ssr`) |
+| Hosting | Vercel |
+| Testing | Vitest 5, React Testing Library |
+| CI | GitHub Actions (`.github/workflows/checks.yml`) |
+| Linting | ESLint 9 + `eslint-config-next` |
+| Package Manager | npm |
 
 ---
 
@@ -46,49 +208,42 @@ Key relationships:
 
 ---
 
-## 🛠️ Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| Framework | [Next.js 16](https://nextjs.org/) (App Router), React 19 |
-| Language | TypeScript 6 |
-| Styling | Tailwind CSS |
-| Database | Supabase (PostgreSQL) |
-| Auth | Supabase Auth |
-| Linting | ESLint |
-| Package Manager | npm |
-
----
-
-## 🚀 Developer Instructions
+## 🚀 Download, Setup & Run
 
 ### Prerequisites
 
 - **Node.js** 22.13+ on the Node 22 LTS line (local/CI validation uses 22.22.2)
 - **npm** v10+
-- A separately approved [Supabase](https://supabase.com) development project for application flows; mocked tests require no project or credentials
+- **Git**
+- Access to a separately approved [Supabase](https://supabase.com) development project for application flows. The mocked tests need no project or credentials.
 
-### Local Setup
+### 1. Download the code
 
 ```bash
-# 1. Clone the repository
+# HTTPS
 git clone https://github.com/DerickT02/chemclicks.git
+
+# or SSH
+git clone git@github.com:DerickT02/chemclicks.git
+
 cd chemclicks
-
-# 2. Install dependencies
-npm ci
-
-# 3. Set up environment variables
-cp .env.example .env.local
-# Fill in your Supabase credentials in .env.local
-
-# 4. Run the development server
-npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+You can also download a ZIP from the GitHub repository page (**Code → Download ZIP**) and extract it.
 
-### Environment Variables
+### 2. Install dependencies
+
+```bash
+npm ci
+```
+
+### 3. Configure environment variables
+
+```bash
+cp .env.example .env.local
+```
+
+Fill in `.env.local` with the values from the Supabase dashboard (**Project Settings → API Keys**):
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
@@ -100,34 +255,150 @@ Keep the service-role key out of source control and configure it in the
 deployment environment as well as `.env.local`. It is used only by trusted
 server code for student login and server-side student data access.
 
-Do not link a shared project or apply migrations as a routine setup step.
-Audit the deployed schema/Auth contract first and obtain separate explained
-approval for each database/Auth change. SQL exists in both
-`supabase/migrations/` and `src/lib/supabase/migration/`; historical files do not
-prove which migrations are deployed. No fresh-database baseline is certified.
+### 4. Run the app
 
-Teacher live updates require five separately reviewed migrations before deploying
-that frontend; see [teacher live updates](docs/teacher-live-updates.md) for the
-private Broadcast authorization, lightweight attempts RPC, fallback behavior,
-and local/hosted validation steps.
+```bash
+npm run dev               # Development server with hot reload
+```
 
-Student login requires
-`supabase/migrations/20260922191858_student_supabase_auth.sql`. It adds an
-optional link from existing student records to Supabase Auth; no student data is
-deleted. Existing students are linked on their next successful login. Students
-still sign in with only their Student ID and classroom code. Supabase manages
-the session cookies, while existing server-side checks continue to control
-student data access.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-### Branch Strategy
+To run an optimized production build locally:
+
+```bash
+npm run build
+npm run start             # Serves on port 3000 (use -p <PORT> to change)
+```
+
+---
+
+## 🧪 Testing
+
+ChemClicks uses **Vitest 5** and **React Testing Library** (configured in
+`vitest.config.mts`). The default commands run mocked unit/component suites and
+an isolated Next.js HTTP fixture, without application `.env` credentials;
+unmocked `fetch` is blocked. No Supabase project is required. The HTTP fixture
+builds a temporary app with the real proxy and error pages, mocks Supabase, and
+makes loopback HTTP requests.
+
+### Running the automated tests
+
+```bash
+npm test                 # Run all safe unit/component suites once
+npm run test:watch       # Same selection, re-runs on save
+npm run typecheck        # TypeScript strict check, no emit
+npm run lint             # ESLint
+
+# Run a single suite with per-test output
+npm test -- tests/auth/student-login.test.ts --reporter=verbose
+```
+
+A passing run currently reports **125 test files and 1,458 tests**.
+
+On Windows, `tests/routes/error-http-status.test.ts` symlinks `node_modules`
+into a temporary app, which needs **Developer Mode** enabled (or an
+administrator shell); otherwise it fails with `EPERM`.
+
+### How the tests are organized
+
+Suites live in `tests/`, grouped by feature:
+
+| Folder | What it covers |
+|--------|----------------|
+| `tests/assignments/` | Assignment forms, scheduling, availability, prerequisites, progress, and the student work queue |
+| `tests/auth/` | Teacher and student sign-in, sessions, and email verification |
+| `tests/bohr/` | Bohr model explorer logic and the `BohrModelViewer` component |
+| `tests/chemistry/` | Covalent and ionic compound data and their explorers |
+| `tests/classes/` | Class names, class codes, and class creation |
+| `tests/measurement/` | Ruler and graduated cylinder interactions, answer tolerance, and the measurement quiz |
+| `tests/quiz/` | Bohr and Lewis quizzes, `QuizShell`, question validation, and randomization |
+| `tests/routes/` | Page rendering, route handlers, the role-based proxy, and teacher live progress |
+| `tests/ui/` | Shared components such as the navbar, rosters, dropdowns, and live classroom provider |
+| `tests/testing/` | Guards that keep the default suite from reaching a real database or network |
+
+To add a test, create a `*.test.ts` or `*.test.tsx` file in the matching folder and run `npm test`.
+
+### Continuous integration
+
+The **Safe checks** workflow ([`.github/workflows/checks.yml`](.github/workflows/checks.yml)) runs `npm ci`, `npm test`, TypeScript, and lint on every push and pull request, without Supabase secrets, database operations, migrations, or deployment. Results are on the repository's [Actions tab](https://github.com/DerickT02/chemclicks/actions).
+
+### Database suites (excluded)
+
+`tests/database/` is excluded, including database-writing **schema** tests.
+Those suites create and delete real database and Auth records, so no script
+runs them. Never run them against production; use only a disposable Supabase
+project if you run them by hand.
+
+### Manual smoke test
+
+Mocked tests do not certify browser or deployed-RPC behavior, and no browser/E2E
+(`test:e2e`) suite is configured yet. Before a release, run the app and check:
+
+1. **Public pages:** `/`, `/login/teacher`, `/login/student`, and `/help` load with no console or server errors.
+2. **Teacher flow:** sign in with a verified test teacher, open the Classrooms dashboard, copy a class code, view the roster, and open an assigned activity's progress.
+3. **Student flow:** sign in with an approved test student, open **My assignments**, start and finish an exploration, submit a quiz, and view the saved history.
+4. **Practice labs:** open the Bohr Models, Lewis Structures, and Measurement labs and confirm they respond to clicks.
+
+### Error response statuses
+
+The proxy sets error statuses before page rendering: `/forbidden` returns 403,
+`/auth/auth-code-error` returns 400, and `/error` returns 500. Denied admin
+requests render the forbidden page with 403 without redirecting; role lookup
+failures render the error page with 500. Refreshed session cookies are retained.
+
+Next.js returns 500 for server rendering failures detected before streaming.
+Errors discovered after a loading/Suspense boundary has streamed a 200 response,
+or in the browser, can display error UI but cannot change the already-sent HTTP
+status. Error boundary components do not control response statuses.
+
+---
+
+## 📦 Deployment
+
+ChemClicks is deployed on **[Vercel](https://vercel.com)**, with the database and authentication hosted on **Supabase**.
+
+### First-time setup
+
+1. Sign in to Vercel with a GitHub account that can access this repository, then **Add New → Project** and import `chemclicks`.
+2. Keep the **Next.js** framework preset and the default build settings.
+3. Under **Environment Variables**, add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
+4. Click **Deploy**, then copy the production URL (`https://<project-name>.vercel.app`).
+5. In Supabase, open **Authentication → URL Configuration**. Set **Site URL** to the Vercel URL and add `<Vercel URL>/auth/callback` under **Redirect URLs**.
+
+### Releasing an update
+
+1. Run the release checks locally:
+   ```bash
+   npm ci
+   npm test
+   npm run typecheck
+   npm run lint
+   npm run build
+   ```
+2. Review and apply any new, approved SQL migrations in the Supabase SQL Editor **before** deploying the frontend.
+3. Open a pull request from `dev` into `main`, confirm the checks pass, and review the Vercel preview URL.
+4. Merge into `main`. Vercel builds and deploys that commit to production automatically.
+5. Repeat the manual smoke test above against the production URL.
+
+To roll back a bad release, open **Vercel → Deployments**, find the last working production deployment, and choose **Instant Rollback**. A Vercel rollback does not undo Supabase database changes.
+
+### Self-hosting (alternative)
+
+On any server with Node.js 22, clone the repository, create `.env.local` with the three variables above, then run `npm ci`, `npm run build`, and `npm run start` behind a reverse proxy such as Nginx. See the [Next.js deployment docs](https://nextjs.org/docs/app/getting-started/deploying).
+
+---
+
+## 🤝 Contributing
+
+### Branch strategy
 
 | Branch | Purpose |
 |--------|---------|
-| `main` | Stable, production-ready code |
+| `main` | Stable, production code (deployed by Vercel) |
 | `dev` | Active integration branch |
 | `feat/<name>` | Feature branches off `dev` |
 
-#### Workflow
+### Workflow
 
 ```bash
 # Start a new feature
@@ -152,148 +423,6 @@ Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`
 
 ---
 
-## 🧪 Testing
-
-Tests use **Vitest 5** and React Testing Library. The default commands run
-mocked unit/component suites and an isolated Next.js HTTP fixture, without
-application `.env` credentials; unmocked `fetch` is blocked. No Supabase project
-is required. The HTTP fixture builds a temporary app with the real proxy and
-error pages, mocks Supabase, and makes loopback HTTP requests.
-
-```bash
-npm test                 # Safe unit/component suites
-npm run test:watch       # Same safe selection, watch mode
-npm run typecheck        # TypeScript, no emit
-npm run lint
-
-# A selected mocked suite
-npm test -- tests/auth/student-login.test.ts
-```
-
-`tests/database/` is excluded, including database-writing **schema** tests.
-Those suites create and delete real database and Auth records, so no script
-runs them; use only a disposable Supabase project if you run them by hand.
-
-The safe-checks GitHub workflow runs `npm ci`, `npm test`, TypeScript, and lint,
-without Supabase secrets, database operations, migrations, or deployment.
-Browser/E2E coverage is still pending; no `test:e2e` script is configured.
-Mocked route/component checks do not certify browser or deployed-RPC behavior.
-
-### Error response statuses
-
-The proxy sets error statuses before page rendering: `/forbidden` returns 403,
-`/auth/auth-code-error` returns 400, and `/error` returns 500. Denied admin
-requests render the forbidden page with 403 without redirecting; role lookup
-failures render the error page with 500. Refreshed session cookies are retained.
-
-Next.js returns 500 for server rendering failures detected before streaming.
-Errors discovered after a loading/Suspense boundary has streamed a 200 response,
-or in the browser, can display error UI but cannot change the already-sent HTTP
-status. Error boundary components do not control response statuses.
-
----
-
-## 📦 Deployment
-
-> *This section will be completed in CSC 191.*
-
-Planned deployment pipeline:
-
-- **Hosting:** [Vercel](https://vercel.com) (Next.js native)
-- **Database:** Supabase hosted PostgreSQL
-- **CI/CD:** GitHub Actions → auto-deploy on merge to `main`
-
-```bash
-# Build for production (CSC 191)
-npm run build
-npm run start
-```
-
----
-
-## 📅 Project Timeline & Milestones
-
-> Planned for CSC 191 — continued Scrum development with 2-week sprints.
-
-### ⚛️ Sprint 5 — Bohr Model Learning Modules
-**Status:** 🔜 Planned
-
-| Story | Description |
-|-------|-------------|
-| Bohr model introduction | Build an interactive Bohr model builder for the first 20 elements, from Hydrogen through Calcium |
-| Element picker | Allow students to select an element and automatically generate the correct electron shell layout |
-| Shell visualization | Render concentric electron shells with glowing electron dots and a labeled nucleus |
-| Stability explorer | Add an interactive panel where students adjust protons and electrons to explore atomic stability |
-| Charge calculation | Display noble-gas stability, neutral-charge stability, and overall ionic charge |
-| Bohr model quiz | Add a quiz at the end of the Bohr Models section that must be completed before moving forward |
-
----
-
-### 🧪 Sprint 6 — Lewis Diagrams & Chemical Bonding
-**Status:** 🔜 Planned
-
-| Story | Description |
-|-------|-------------|
-| Lewis dot diagrams | Build a Lewis diagram module showing valence electrons for the first 20 elements |
-| Mini Bohr comparison | Display a mini Bohr model next to the Lewis dot diagram for the selected element |
-| Covalent compounds | Add interactive visualizations for compounds such as H₂, O₂, N₂, HF, H₂O, CO₂, NH₃, and CH₄ |
-| Bond visualization | Show single, double, and triple bonds using shared electron-pair diagrams |
-| Ionic compounds | Add ionic compound examples such as NaCl, MgO, CaF₂, and Al₂O₃ |
-| Charge balancing | Show how cations and anions combine to create neutral ionic compounds |
-| Lewis structures quiz | Add a quiz at the end of the Lewis Structures section that must be completed before moving forward |
-
----
-
-### 📏 Sprint 7 — Measurement Uncertainty Lab
-**Status:** 🔜 Planned
-
-| Story | Description |
-|-------|-------------|
-| Ruler simulation | Build an interactive ruler with tick marks from 0 to 10 and a draggable cursor |
-| Tenths-place measurement | Display live ruler measurements rounded to the tenths place |
-| Hundredths-place measurement | Add a finer ruler mode for measurements rounded to the hundredths place |
-| Graduated cylinder simulation | Build a vertical graduated cylinder with a draggable water level |
-| Meniscus visualization | Display a curved meniscus and volume readout in milliliters |
-| Measurement quiz | Add a quiz where students estimate measurements using rulers and graduated cylinders |
-| Feedback pop-ups | Display immediate feedback such as “Correct!” or retry prompts after quiz answers |
-
----
-
-### 🧑‍🏫 Sprint 8 — Classroom Management & Student Progress
-**Status:** 🔜 Planned
-
-| Story | Description |
-|-------|-------------|
-| Class list page | Display all teacher-created classes in a scrollable list |
-| Class details | Show class name, student count, class login code, and active students |
-| Add class form | Allow teachers to create classes with unique names and 6-digit class codes |
-| Code generation | Support manual and automatic generation of unique class codes |
-| Student progress tracking | Show where each student is in the lesson sequence |
-| Remove class flow | Add class deletion with a confirmation pop-up before removal |
-| Progress persistence | Store and update student progress as students complete learning modules and quizzes |
-
----
-
-### 🧰 Sprint 9 — Testing, Deployment & Final Delivery
-**Status:** 🔜 Planned
-
-| Story | Description |
-|-------|-------------|
-| Authentication errors | Add pop-ups for username not found, incorrect password, invalid class code, and invalid signup credentials |
-| Forgot password flow | Add teacher password reset support through email |
-| Unit tests | Add tests for components, utility functions, and quiz logic |
-| Integration tests | Test Supabase interactions, authentication flows, and student attempt submissions |
-| End-to-end tests | Add Playwright tests for major student and teacher workflows |
-| Accessibility review | Improve keyboard navigation, labels, and readability across interactive modules |
-| Production deployment | Deploy the application to a cloud-hosted environment |
-| Supabase production setup | Finalize hosted PostgreSQL tables, authentication, and environment variables |
-| Documentation updates | Update setup instructions, environment variable notes, and developer documentation |
-| Final demo preparation | Prepare demo materials showing the student and teacher workflows |
-| Product handoff | Deliver the source code, documentation, and deployed application to the product owner |
-
----
-
-
 ## 📚 Resources
 
 | Resource | Link |
@@ -304,9 +433,10 @@ npm run start
 | Next.js Docs | [nextjs.org/docs](https://nextjs.org/docs) |
 | Tailwind Docs | [tailwindcss.com/docs](https://tailwindcss.com/docs) |
 | Supabase Docs | [supabase.com/docs](https://supabase.com/docs) |
+| Vercel Docs | [vercel.com/docs](https://vercel.com/docs) |
+| Vitest Docs | [vitest.dev](https://vitest.dev/) |
 
 ---
-
 
 ## 📄 License
 
