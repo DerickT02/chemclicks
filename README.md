@@ -270,27 +270,6 @@ npm run build
 npm run start             # Serves on port 3000 (use -p <PORT> to change)
 ```
 
-### Database notes
-
-Do not link a shared project or apply migrations as a routine setup step.
-Audit the deployed schema/Auth contract first and obtain separate explained
-approval for each database/Auth change. SQL exists in both
-`supabase/migrations/` and `src/lib/supabase/migration/`; historical files do not
-prove which migrations are deployed. No fresh-database baseline is certified.
-
-Teacher live updates require five separately reviewed migrations before deploying
-that frontend; see [teacher live updates](docs/teacher-live-updates.md) for the
-private Broadcast authorization, lightweight attempts RPC, fallback behavior,
-and local/hosted validation steps.
-
-Student login requires
-`supabase/migrations/20260922191858_student_supabase_auth.sql`. It adds an
-optional link from existing student records to Supabase Auth; no student data is
-deleted. Existing students are linked on their next successful login. Students
-still sign in with only their Student ID and classroom code. Supabase manages
-the session cookies, while existing server-side checks continue to control
-student data access.
-
 ---
 
 ## 🧪 Testing
