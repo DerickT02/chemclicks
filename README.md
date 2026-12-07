@@ -296,9 +296,11 @@ student data access.
 ## 🧪 Testing
 
 ChemClicks uses **Vitest 5** and **React Testing Library** (configured in
-`vitest.config.mts`). The default commands run only mocked unit and component
-suites, with no application `.env` credentials, and unmocked `fetch` is blocked.
-No Supabase project is required.
+`vitest.config.mts`). The default commands run mocked unit/component suites and
+an isolated Next.js HTTP fixture, without application `.env` credentials;
+unmocked `fetch` is blocked. No Supabase project is required. The HTTP fixture
+builds a temporary app with the real proxy and error pages, mocks Supabase, and
+makes loopback HTTP requests.
 
 ### Running the automated tests
 
@@ -312,7 +314,11 @@ npm run lint             # ESLint
 npm test -- tests/auth/student-login.test.ts --reporter=verbose
 ```
 
-A passing run currently reports **115 test files and 1,370 tests**.
+A passing run currently reports **125 test files and 1,458 tests**.
+
+On Windows, `tests/routes/error-http-status.test.ts` symlinks `node_modules`
+into a temporary app, which needs **Developer Mode** enabled (or an
+administrator shell); otherwise it fails with `EPERM`.
 
 ### How the tests are organized
 
@@ -353,6 +359,18 @@ Mocked tests do not certify browser or deployed-RPC behavior, and no browser/E2E
 2. **Teacher flow:** sign in with a verified test teacher, open the Classrooms dashboard, copy a class code, view the roster, and open an assigned activity's progress.
 3. **Student flow:** sign in with an approved test student, open **My assignments**, start and finish an exploration, submit a quiz, and view the saved history.
 4. **Practice labs:** open the Bohr Models, Lewis Structures, and Measurement labs and confirm they respond to clicks.
+
+### Error response statuses
+
+The proxy sets error statuses before page rendering: `/forbidden` returns 403,
+`/auth/auth-code-error` returns 400, and `/error` returns 500. Denied admin
+requests render the forbidden page with 403 without redirecting; role lookup
+failures render the error page with 500. Refreshed session cookies are retained.
+
+Next.js returns 500 for server rendering failures detected before streaming.
+Errors discovered after a loading/Suspense boundary has streamed a 200 response,
+or in the browser, can display error UI but cannot change the already-sent HTTP
+status. Error boundary components do not control response statuses.
 
 ---
 
