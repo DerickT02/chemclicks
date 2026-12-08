@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('server-only', () => ({}))
-const mocks = vi.hoisted(() => ({ session: vi.fn(), rpc: vi.fn() }))
-vi.mock('@/lib/auth/student-session', () => ({ getStudentSession: mocks.session }))
+const mocks = vi.hoisted(() => ({ authUserId: vi.fn(), rpc: vi.fn() }))
+vi.mock('@/lib/auth/student-session', () => ({ getStudentAuthUserId: mocks.authUserId }))
 vi.mock('@/lib/server/database', () => ({ createServiceClient: () => ({ rpc: mocks.rpc }) }))
 import * as route from '@/app/(student)/student/assignments/[assignmentId]/exploration/route'
 import { assignmentIsOpen, isSupportedExploration } from '@/lib/activities/availability'
+const authUser = '33333333-3333-3333-3333-333333333333'
 const assignment = '11111111-1111-1111-1111-111111111111'
 const segmentId = '22222222-2222-2222-2222-222222222222'
 const event = { segmentId, sequence: 1, event: 'pulse', engaged: false }
@@ -17,24 +18,26 @@ const post = (body: unknown = event, headers: Record<string, string> = {}, assig
 
 beforeEach(() => {
   vi.resetAllMocks()
-  mocks.session.mockResolvedValue({ studentId: 'student', classId: 'class' })
+  mocks.authUserId.mockResolvedValue(authUser)
   mocks.rpc.mockResolvedValue({ data: 'tracking', error: null })
 })
 describe('automatic exploration HTTP boundary', () => {
   it('only exports POST, so rendering and prefetching cannot write', () => {
     expect(Object.keys(route)).toEqual(['POST'])
   })
-  it('uses verified session identity and does not pass grades, duration, or timestamps to SQL', async () => {
+  it('uses verified auth identity in a single RPC without passing grades, duration, or timestamps', async () => {
     const response = await post({ ...event, score: 100, duration: 3600, startedAt: 'fake', studentId: 'other' })
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ status: 'tracking' })
     expect(mocks.rpc).toHaveBeenCalledWith('record_assignment_exploration', {
-      p_student_id: 'student', p_class_id: 'class', p_assignment_id: assignment,
+      p_auth_user_id: authUser, p_assignment_id: assignment,
       p_segment_id: segmentId, p_sequence: 1, p_event: 'pulse', p_engaged: false,
     })
   })
-  it('rejects an expired or missing session before database access', async () => {
-    mocks.session.mockResolvedValue(null)
+  it('rejects an expired, missing, or malformed auth claim before database access', async () => {
+    mocks.authUserId.mockResolvedValue(null)
+    expect((await post()).status).toBe(401)
+    mocks.authUserId.mockResolvedValue('not-a-uuid')
     expect((await post()).status).toBe(401)
     expect(mocks.rpc).not.toHaveBeenCalled()
   })

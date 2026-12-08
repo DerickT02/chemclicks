@@ -1,4 +1,4 @@
-export const EXPLORATION_HEARTBEAT_MS = 10_000;
+export const EXPLORATION_HEARTBEAT_MS = 30_000;
 export const EXPLORATION_IDLE_MS = 60_000;
 
 export type ExplorationEvent = {

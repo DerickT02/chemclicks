@@ -18,11 +18,12 @@ REVOKE ALL ON public.assignment_exploration_segments FROM PUBLIC, anon, authenti
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.assignment_exploration_segments TO service_role;
 
 CREATE FUNCTION public.record_assignment_exploration(
-  p_student_id uuid, p_class_id uuid, p_assignment_id uuid,
+  p_auth_user_id uuid, p_assignment_id uuid,
   p_segment_id uuid, p_sequence integer, p_event text, p_engaged boolean
 ) RETURNS text
 LANGUAGE plpgsql SECURITY INVOKER SET search_path = '' AS $$
 DECLARE
+  v_student_id uuid;
   v_progress public.student_progress%ROWTYPE;
   v_segment public.assignment_exploration_segments%ROWTYPE;
   v_opens_at timestamptz;
@@ -32,17 +33,18 @@ DECLARE
   v_quiz_started boolean;
   v_attempt_id uuid;
 BEGIN
-  IF p_segment_id IS NULL OR p_sequence IS NULL OR p_sequence < 1
+  IF p_auth_user_id IS NULL OR p_assignment_id IS NULL
+     OR p_segment_id IS NULL OR p_sequence IS NULL OR p_sequence < 1
      OR p_event IS NULL OR p_event NOT IN ('pulse', 'stop') OR p_engaged IS NULL THEN
     RAISE EXCEPTION 'Invalid exploration event' USING ERRCODE = '22023';
   END IF;
 
-  SELECT ca.opens_at, ca.closes_at INTO v_opens_at, v_closes_at
-  FROM public.class_activities ca
-  JOIN public.classes c ON c.id = ca.class_id
-  JOIN public.students s ON s.class_id = c.id
+  SELECT s.id, ca.opens_at, ca.closes_at INTO v_student_id, v_opens_at, v_closes_at
+  FROM public.students s
+  JOIN public.classes c ON c.id = s.class_id
+  JOIN public.class_activities ca ON ca.class_id = c.id
   JOIN public.activities a ON a.id = ca.activity_id
-  WHERE ca.id = p_assignment_id AND c.id = p_class_id AND s.id = p_student_id
+  WHERE s.auth_user_id = p_auth_user_id AND ca.id = p_assignment_id
     AND s.verified AND c.is_active AND ca.archived_at IS NULL
     AND a.type::text IN (
       'bohr_model_intro', 'bohr_model_stability', 'lewis_diagram',
@@ -50,20 +52,20 @@ BEGIN
       'measurement_ruler_tenths', 'measurement_ruler_hundredths',
       'measurement_graduated_cylinder_whole', 'measurement_graduated_cylinder'
     )
-  FOR SHARE OF ca, c, s, a;
+  FOR SHARE OF s, c, ca, a;
   IF NOT FOUND OR v_opens_at > clock_timestamp() THEN
     RAISE EXCEPTION 'Assignment unavailable' USING ERRCODE = '42501';
   END IF;
 
   IF v_closes_at IS NULL OR v_closes_at > clock_timestamp() THEN
     INSERT INTO public.student_progress(student_id, class_activity_id)
-    VALUES (p_student_id, p_assignment_id)
+    VALUES (v_student_id, p_assignment_id)
     ON CONFLICT (student_id, class_activity_id) DO NOTHING;
   END IF;
 
   -- The quiz RPCs and the old attempt transitions take this same lock.
   SELECT * INTO v_progress FROM public.student_progress
-  WHERE student_id = p_student_id AND class_activity_id = p_assignment_id
+  WHERE student_id = v_student_id AND class_activity_id = p_assignment_id
   FOR UPDATE;
   v_now := clock_timestamp();
   IF NOT FOUND OR (p_event = 'pulse' AND v_closes_at <= v_now) THEN
@@ -95,7 +97,7 @@ BEGIN
     -- No sample after a dead lease can bridge the unobserved gap. A
     -- delivered stop confirms the last short interval, capped at closing.
     v_end := LEAST(v_now, v_closes_at);
-    IF v_segment.last_pulse_at < v_end AND v_now <= v_segment.last_pulse_at + interval '20 seconds' THEN
+    IF v_segment.last_pulse_at < v_end AND v_now <= v_segment.last_pulse_at + interval '45 seconds' THEN
       v_segment.confirmed := v_segment.confirmed
         + tstzmultirange(tstzrange(v_segment.last_pulse_at, v_end, '[)'));
     END IF;
@@ -147,9 +149,9 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.record_assignment_exploration(uuid, uuid, uuid, uuid, integer, text, boolean)
+REVOKE ALL ON FUNCTION public.record_assignment_exploration(uuid, uuid, uuid, integer, text, boolean)
   FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.record_assignment_exploration(uuid, uuid, uuid, uuid, integer, text, boolean)
+GRANT EXECUTE ON FUNCTION public.record_assignment_exploration(uuid, uuid, uuid, integer, text, boolean)
   TO service_role;
 
 CREATE FUNCTION public.freeze_assignment_exploration_time()
@@ -172,7 +174,7 @@ BEGIN
       seg.confirmed + CASE
         WHEN NOT seg.stopped AND seg.last_pulse_at IS NOT NULL
           AND seg.last_pulse_at < NEW.first_quiz_started_at
-          AND NEW.first_quiz_started_at <= seg.last_pulse_at + interval '20 seconds'
+          AND NEW.first_quiz_started_at <= seg.last_pulse_at + interval '45 seconds'
         THEN tstzmultirange(tstzrange(seg.last_pulse_at, NEW.first_quiz_started_at, '[)'))
         ELSE '{}'::tstzmultirange
       END

@@ -1,5 +1,5 @@
 import { isExplorationStatus, type ExplorationEvent } from "@/lib/assignments/exploration";
-import { getStudentSession } from "@/lib/auth/student-session";
+import { getStudentAuthUserId } from "@/lib/auth/student-session";
 import { createServiceClient } from "@/lib/server/database";
 
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -24,11 +24,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ ass
   const event: unknown = await request.json().catch(() => null);
   if (!UUID.test(assignmentId) || !isExplorationEvent(event)) return new Response(null, { status: 400 });
 
-  const session = await getStudentSession();
-  if (!session) return new Response(null, { status: 401 });
+  const authUserId = await getStudentAuthUserId();
+  if (!authUserId || !UUID.test(authUserId)) return new Response(null, { status: 401 });
   const { data, error } = await createServiceClient().rpc("record_assignment_exploration", {
-    p_student_id: session.studentId,
-    p_class_id: session.classId,
+    p_auth_user_id: authUserId,
     p_assignment_id: assignmentId,
     p_segment_id: event.segmentId,
     p_sequence: event.sequence,
