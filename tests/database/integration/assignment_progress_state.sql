@@ -1,8 +1,7 @@
 -- Transactional fixtures: no retained test data.
 -- Walks one student through every assignment stage, then checks retries,
 -- concurrent assignments, that quizzed work needs exploration and a passing
--- quiz to complete, ownership, and mixed legacy/split Bohr histories after
--- 20261104000300_fix_bohr_quiz_access_and_progress_history.sql.
+-- quiz to complete, ownership, and mixed legacy/split Bohr histories.
 -- Run only on a disposable test database; these fixtures write and roll back.
 -- At every step the class progress view and the detailed results must agree.
 BEGIN;
@@ -162,15 +161,19 @@ BEGIN
     RAISE EXCEPTION 'Later retry changed the first passing completion evidence: %', l;
   END IF;
 
-  -- A no-quiz Lewis diagram completes on the durable exploration marker alone.
+  -- Lewis diagram also requires its own quiz after its quiz migration.
   INSERT INTO public.student_progress(
     student_id, class_activity_id, status, completed_at,
     exploration_completed, exploration_completed_at
-  ) VALUES (diagram_student, diagram, 'completed', exploration_time, true, exploration_time);
-  PERFORM pg_temp.expect_stage(teacher, c, diagram_student, diagram, 'completed', 'Lewis diagram exploration completed');
+  ) VALUES (diagram_student, diagram, 'completed', exploration_time, true, exploration_time)
+    RETURNING id INTO progress;
+  PERFORM pg_temp.expect_stage(teacher, c, diagram_student, diagram, 'explored', 'Lewis diagram exploration saved');
+  INSERT INTO public.student_attempts(progress_id, attempt_number, quiz_key, question_total, score, percentage, passed, status, started_at, completed_at)
+    VALUES (progress, 1, 'lewis_diagram', 12, 12, 100.00, true, 'completed', pass_time - interval '1 minute', pass_time);
+  PERFORM pg_temp.expect_stage(teacher, c, diagram_student, diagram, 'completed', 'Lewis diagram quiz passed');
   l := pg_temp.lesson(teacher, c, diagram_student, diagram);
-  IF (l->>'completedAt')::timestamptz <> exploration_time THEN
-    RAISE EXCEPTION 'No-quiz completion timestamp should come from exploration: %', l;
+  IF (l->>'completedAt')::timestamptz IS DISTINCT FROM pass_time THEN
+    RAISE EXCEPTION 'Lewis diagram completion should use the later quiz pass: %', l;
   END IF;
 
   -- Two concurrent Bohr assignments and two ruler precisions stay independent.

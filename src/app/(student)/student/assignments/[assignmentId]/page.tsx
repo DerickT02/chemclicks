@@ -3,11 +3,11 @@ import AttemptHistory from "@/components/assignments/AttemptHistory";
 import QuizAttemptHistory from "@/components/assignments/QuizAttemptHistory";
 import LocalizedTimestamp from "@/components/datetime/LocalizedTimestamp";
 import { getAssignmentAttempts } from '@/lib/server/student-assignments';
-import AttemptControls from './AttemptControls';
 import { notFound, redirect } from "next/navigation";
 import { getStudentAssignmentSchedules } from "@/lib/db/student-assignments";
 import { scheduleStatus } from "@/lib/assignments/schedule";
 import AssignmentAccess from "@/components/assignments/AssignmentAccess";
+import AssignedExploration from "@/components/assignments/AssignedExploration";
 import BohrModelViewer from "@/components/bohr-models/BohrModelViewer";
 import MeasurementComparison from "@/components/measurement/MeasurementComparison";
 import LewisDotExplorer from "@/components/lewis/LewisDotExplorer";
@@ -53,10 +53,11 @@ export default async function AssignmentPage({ params }: {
   const type = assignment.activity.type;
   const definition = getActivityDefinition(type);
   const explorer = definition?.explorer;
+  const hasExplorer = hasActivityContent(type);
   const bohrLessonMode = type === "bohr_model_stability" ? "stability" : "intro";
   const quizKind = lewisQuizForLesson(type);
   const measurementQuizMode = measurementQuizModeForActivity(type);
-  const attempts = hasActivityContent(type) ? await getAssignmentAttempts(assignmentId) : [];
+  const attempts = hasExplorer ? await getAssignmentAttempts(assignmentId) : [];
   // Quiz attempts share the table; exploration rows carry no quiz key.
   const explorationAttempts = attempts.filter((attempt) => !attempt.quiz_key);
   const bohrQuizAttempts = attempts.filter((attempt) =>
@@ -68,48 +69,40 @@ export default async function AssignmentPage({ params }: {
     ? attempts.filter((attempt) => attempt.quiz_key === LEWIS_QUIZZES[quizKind].quizKey)
     : [];
   const measurementAttempts = attempts.filter((attempt) => attempt.instrument !== null && attempt.instrument !== undefined);
-  const latest = explorationAttempts[0];
+  const explorationSaved = explorationAttempts.some((attempt) => attempt.status === "completed")
+    || (gate.status === "open" && gate.entry.state?.explorationCompleted === true);
   return (
     <main className="min-h-screen-below-nav bg-background px-6 py-10 text-foreground">
       <div className="mx-auto max-w-5xl space-y-6">
         <h1 className="text-3xl font-semibold">{assignment.activity.title}</h1>
         <AssignmentAccess key={assignment.id} closesAt={assignment.closes_at}>
-          {hasActivityContent(type) && (
-            <section aria-label="Exploration instructions" className="space-y-3 rounded-xl border border-border bg-card p-5">
-              <h2 className="text-lg font-semibold">Goal: {definition?.description}</h2>
-              <p className="text-sm text-muted-foreground">Start exploration to record when you begin this assigned exercise. Try a few examples or readings below, then use Finish exploration when you are done. Opening the page alone does not record participation.</p>
-              {latest?.status === "completed" ? <p role="status">Completion saved. This records exploration participation, not a quiz score. You can review the exercise without starting again.</p>
-                : latest ? <p>Your exploration is in progress. Continue below, then save your completion.</p> : null}
-              {(!latest || latest.status === "completed") && <AttemptControls key={latest?.id ?? 'new'} assignmentId={assignmentId} attemptId={latest?.id} completed={latest?.status === 'completed'} />}
-            </section>
-          )}
-          <section className="rounded-xl border border-border bg-card p-6">
-            {hasActivityContent(type) && !latest ? (
-              <p role="status" className="text-sm text-muted-foreground">
-                Start exploration above to open this assigned exercise.
-              </p>
-            ) : (
-              <>
+          {hasExplorer ? (
+            <>
+              <section aria-label="Exploration instructions" className="space-y-3 rounded-xl border border-border bg-card p-5">
+                <h2 className="text-lg font-semibold">Goal: {definition?.description}</h2>
+                <p className="text-sm text-muted-foreground">Try a few examples or readings below. Your exploration is saved automatically. Only active time before your first quiz is timed.</p>
+                {explorationSaved && <p role="status">Exploration saved. This records participation, not a quiz score. You can still use the exercise to review.</p>}
+              </section>
+              <AssignedExploration
+                assignmentId={assignmentId}
+                explorationSaved={explorationSaved}
+                reviewOnly={gate.status === "open" && gate.entry.complete}
+              >
                 {explorer === "bohr" && <BohrModelViewer mode={bohrLessonMode} />}
                 {explorer === "lewis-diagram" && <LewisDotExplorer />}
                 {explorer === "ionic" && <IonicCompoundExplorer />}
                 {explorer === "covalent" && <CovalentBondExplorer />}
                 {explorer === "cylinder" && <MeasurementComparison instrument="cylinder" />}
                 {explorer === "ruler" && <MeasurementComparison instrument="ruler" />}
-              </>
-            )}
-            {!hasActivityContent(type) && (
-              <div className="space-y-2 text-muted-foreground" role="status">
-                <p>This activity’s exercise is not available yet.</p>
-                <p>{getNewAssignmentBlockReason(type)}</p>
-              </div>
-            )}
-          </section>
-          {latest?.status === "in_progress" && <section aria-label="Finish exploration" className="space-y-3 rounded-xl border border-border bg-card p-5">
-            <p className="text-sm">Finished exploring? Save your participation below, then return to assignments or take an available quiz.</p>
-            <AttemptControls key={latest.id} assignmentId={assignmentId} attemptId={latest.id} completed={false} />
-          </section>}
-          {hasActivityContent(type) && <AttemptHistory attempts={explorationAttempts} />}
+              </AssignedExploration>
+              <AttemptHistory attempts={explorationAttempts} />
+            </>
+          ) : (
+            <section className="space-y-2 rounded-xl border border-border bg-card p-6 text-muted-foreground" role="status">
+              <p>This activity’s exercise is not available yet.</p>
+              <p>{getNewAssignmentBlockReason(type)}</p>
+            </section>
+          )}
           {explorer === "bohr" && (
             <QuizAttemptHistory
               title={type === "bohr_model_stability" ? "Bohr Model Stability quiz" : "Bohr Model Introduction quiz"}
@@ -151,19 +144,19 @@ export default async function AssignmentPage({ params }: {
               </section>
             </>
           )}
+          {quizKind && <LewisQuizCard kind={quizKind} assignmentId={assignmentId} assignments={result.assignments} />}
+          {explorer === "bohr" && (
+            <section className="space-y-3 rounded-xl border border-border bg-card p-6">
+              <h2 className="text-lg font-semibold">
+                {type === "bohr_model_stability" ? "Bohr Model Stability Quiz" : "Bohr Model Introduction Quiz"}
+              </h2>
+              <Link href={`/student/quizzes/bohr?assignmentId=${encodeURIComponent(assignmentId)}`} prefetch={false}
+                className="inline-flex rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground">
+                Start quiz
+              </Link>
+            </section>
+          )}
         </AssignmentAccess>
-        {quizKind && <LewisQuizCard kind={quizKind} assignmentId={assignmentId} assignments={result.assignments} />}
-        {explorer === "bohr" && (
-          <section className="space-y-3 rounded-xl border border-border bg-card p-6">
-            <h2 className="text-lg font-semibold">
-              {type === "bohr_model_stability" ? "Bohr Model Stability Quiz" : "Bohr Model Introduction Quiz"}
-            </h2>
-            <Link href={`/student/quizzes/bohr?assignmentId=${encodeURIComponent(assignmentId)}`} prefetch={false}
-              className="inline-flex rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground">
-              Start quiz
-            </Link>
-          </section>
-        )}
         {gate.status === "open" && gate.entry.complete && (
           <section aria-label="Next section" className="space-y-3 rounded-xl border border-border bg-card p-5">
             {gate.next ? (

@@ -45,9 +45,9 @@ describe("Lewis dot diagram quiz migration (SCRUM-234)", () => {
   it("has its own version that sorts after dev's SCRUM-233 completion migration", () => {
     expect(migrationNames.filter((name) => name.startsWith("20261108000000_"))).toEqual([filename]);
     for (const old of ["20261104010000_lewis_diagram_quiz.sql", "20261106000000_lewis_diagram_quiz.sql"]) expect(migrationNames).not.toContain(old);
-    const latestOther = migrationNames.filter((name) => name.endsWith(".sql") && name !== filename).sort().at(-1);
-    expect(latestOther).toBeDefined();
-    expect(filename > (latestOther as string)).toBe(true);
+    const completion = "20261107011100_scrum_233_assignment_completion.sql";
+    expect(migrationNames).toContain(completion);
+    expect(filename > completion).toBe(true);
     expect(migration).toMatch(/^begin;/);
     expect(migration).toMatch(/commit;$/);
     expect(migration).toContain("notify pgrst, 'reload schema'");

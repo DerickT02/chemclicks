@@ -59,10 +59,10 @@ describe("assignment revalidation and deadline UX", () => {
     expect(mocks.refresh).toHaveBeenCalled();
   });
   it.each([iso(-1), iso(0), "not-a-date", ""])("blocks expired or invalid deadlines on client mount (%s)", closesAt => {
-    render(<AssignmentAccess closesAt={closesAt}><button>Finish exploration</button></AssignmentAccess>);
+    render(<AssignmentAccess closesAt={closesAt}><button>Explore</button></AssignmentAccess>);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("Previously saved exploration attempts are retained");
-    expect(screen.getByRole("status")).toHaveTextContent("unconfirmed save");
+    expect(screen.getByRole("status")).toHaveTextContent("Exploration tracking has stopped");
+    expect(screen.getByRole("status")).toHaveTextContent("previously saved work");
     expect(vi.getTimerCount()).toBe(1); // Revalidation interval only, no invalid-date timeout loop.
   });
   it("extends a deadline without a stale old timer closing the work", async () => {

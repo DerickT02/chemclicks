@@ -27,25 +27,3 @@ export async function getAssignmentAttempts(assignmentId: string): Promise<Stude
   if (attemptError || data === null) throw new Error('Attempts could not be loaded.')
   return data
 }
-
-export type AttemptAction = 'start' | 'complete' | 'retry'
-
-export async function transitionStudentAttempt(
-  assignmentId: string, action: AttemptAction, attemptId?: string,
-): Promise<StudentAttempt> {
-  const session = await getStudentSession()
-  if (!session) throw new Error('Please sign in as a student.')
-  const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
-  if (!uuid.test(assignmentId) || !['start', 'complete', 'retry'].includes(action)
-    || (action !== 'start' && (!attemptId || !uuid.test(attemptId)))) {
-    throw new Error('Invalid attempt request.')
-  }
-  const { data, error } = await createServiceClient().rpc('student_attempt_transition', {
-    p_student_id: session.studentId, p_class_id: session.classId,
-    p_assignment_id: assignmentId, p_action: action, p_attempt_id: attemptId ?? null,
-  })
-  if (error || !data || data.length !== 1) {
-    throw new Error('Could not save. The assignment may have closed or your access may have changed. Refresh and try again.')
-  }
-  return data[0] as StudentAttempt
-}
