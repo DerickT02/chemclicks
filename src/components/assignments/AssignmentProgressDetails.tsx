@@ -14,10 +14,7 @@ function Row({ term, children }: { term: string; children: ReactNode }) {
   );
 }
 
-// Exploration time is the saved first-exploration-start to first-quiz-start
-// interval; quiz-taking time is never added to it. Missing history reads as
-// "not recorded" rather than a guessed value. Rows that would only repeat the
-// stage ("Not started", "Quiz not started") are left out.
+// Only display saved timing; older manual records can contain wall-clock time.
 export function AssignmentProgressDetails({ facts, className }: Props) {
   if (facts.stage === "not_started") return null;
   const quizReached = hasReachedQuiz(facts.stage) || facts.firstQuizStartedAt !== null
@@ -29,7 +26,7 @@ export function AssignmentProgressDetails({ facts, className }: Props) {
         {facts.explorationStartedAt ? <LocalizedTimestamp value={facts.explorationStartedAt} /> : "Start time not recorded"}
       </Row>
       {(facts.timeToFirstQuizSeconds !== null || quizReached) && (
-        <Row term="Exploration to first quiz">
+        <Row term="Recorded exploration time before first quiz">
           {facts.timeToFirstQuizSeconds !== null ? formatDuration(facts.timeToFirstQuizSeconds) : "Not recorded"}
         </Row>
       )}

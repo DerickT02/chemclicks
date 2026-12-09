@@ -5,13 +5,23 @@ import { createClient } from "@/lib/supabase/server";
 
 type StudentSession = { studentId: string; classId: string };
 
-/** Verify the Supabase cookie, then resolve its user to an existing student. */
-export async function getStudentSession(): Promise<StudentSession | null> {
+/** Verify the Supabase cookie and return the authenticated user ID without extra DB queries. */
+export async function getStudentAuthUserId(): Promise<string | null> {
   try {
     const supabase = await createClient();
     const { data, error } = await supabase.auth.getClaims();
     const authUserId = data?.claims?.sub;
-    if (error || !authUserId) return null;
+    return !error && typeof authUserId === "string" ? authUserId : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Verify the Supabase cookie, then resolve its user to an existing student. */
+export async function getStudentSession(): Promise<StudentSession | null> {
+  try {
+    const authUserId = await getStudentAuthUserId();
+    if (!authUserId) return null;
 
     // Student table RLS is still teacher-only; continue to authorize all
     // student data on the server, exactly as before this session migration.

@@ -51,9 +51,9 @@
 |--------------|--------------|
 | Join a class with a Student ID and classroom code (no password) | Create an account with email verification and password reset |
 | **My assignments** work queue grouped by status | Create classes with a 6-character code (typed or generated) |
-| Start, resume, and finish interactive explorations | Approve pending students individually or all at once |
+| Interactive explorations that save automatically (no start or finish buttons) | Approve pending students individually or all at once |
 | Server-graded Bohr, Lewis, and Measurement quizzes | Assign activities with optional opening and closing dates |
-| Saved attempt and quiz history for each assignment | Live progress summaries and per-student attempt history |
+| Saved attempt and quiz history for each assignment | Live progress, per-student attempt history, and recorded exploration time |
 | Untracked **Practice labs** for free exploration | Disable a class while keeping its roster and history |
 
 **Learning modules**
@@ -106,7 +106,7 @@ Further down the dashboard, teachers pick an activity from the catalog, set opti
 ![Assign an activity panel](public/screenshots/teacher-dashboard-activities.png)
 
 #### Student progress for an activity
-Each assigned activity has its own progress page. It shows how many students have completed it and each student's exploration and quiz attempts, and it updates live.
+Each assigned activity has its own progress page, with a dropdown to switch activities and a search box for students. Each student card shows their progress through the steps (started, exploration finished, quiz passed), their quiz score, and when they started exploring. It also shows the **recorded exploration time before their first quiz** and when they took that quiz. The page updates live.
 
 ![Activity student progress page](public/screenshots/teacher-activity-progress.png)
 
@@ -118,12 +118,12 @@ Teachers name the class, add an optional section, and type or generate a six-cha
 ### Student experience
 
 #### My assignments
-After signing in, students see their work queue grouped by status, with buttons to start or resume an exploration and to take the quiz.
+After signing in, students see their work queue grouped by status, with a button to open or resume each assignment and a button to take its quiz.
 
 ![Student My assignments page](public/screenshots/student-assignments.png)
 
 #### An assignment
-An assignment page states the goal, records participation when the student starts and finishes the exploration, and includes the interactive module below.
+An assignment page states the goal and includes the interactive exercise. There are no start or finish buttons: the exploration saves automatically once the student uses the exercise, and "Exploration saved" appears at the top. Below the exercise are the student's saved exploration history, their quiz history, and the quiz itself.
 
 ![Student assignment page](public/screenshots/student-assignment.png)
 
@@ -293,7 +293,7 @@ npm run lint             # ESLint
 npm test -- tests/auth/student-login.test.ts --reporter=verbose
 ```
 
-A passing run currently reports **125 test files and 1,458 tests**.
+A passing run currently reports **127 test files and 1,480 tests**.
 
 On Windows, `tests/routes/error-http-status.test.ts` symlinks `node_modules`
 into a temporary app, which needs **Developer Mode** enabled (or an
@@ -336,7 +336,7 @@ Mocked tests do not certify browser or deployed-RPC behavior, and no browser/E2E
 
 1. **Public pages:** `/`, `/login/teacher`, `/login/student`, and `/help` load with no console or server errors.
 2. **Teacher flow:** sign in with a verified test teacher, open the Classrooms dashboard, copy a class code, view the roster, and open an assigned activity's progress.
-3. **Student flow:** sign in with an approved test student, open **My assignments**, start and finish an exploration, submit a quiz, and view the saved history.
+3. **Student flow:** sign in with an approved test student, open **My assignments**, use an assignment's exercise until "Exploration saved" appears, submit a quiz, and view the saved history. Then, as the teacher, confirm the student's card shows a recorded exploration time.
 4. **Practice labs:** open the Bohr Models, Lewis Structures, and Measurement labs and confirm they respond to clicks.
 
 ### Error response statuses

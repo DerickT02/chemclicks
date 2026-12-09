@@ -94,7 +94,7 @@ describe('activity student progress page', () => {
     expect(html).toContain('Exploration started')
     expect(html).toContain('First quiz started')
     expect(html).toContain('Latest quiz started')
-    expect(html).toContain('Exploration to first quiz:</dt><dd>1h 1m')
+    expect(html).toContain('Recorded exploration time before first quiz:</dt><dd>1h 1m')
     expect(html).toContain('Quiz in progress · 1 attempt not passed')
   })
   it('shows a single exploration figure from the saved exploration-to-first-quiz interval', () => {
@@ -123,7 +123,7 @@ describe('activity student progress page', () => {
       ...report.students[0], progress: progressFacts({ stage: 'quiz_in_progress', timeToFirstQuizSeconds: seconds }),
     }] }} />)
     const expected = seconds <= 0 ? '0s' : seconds < 60 ? `${seconds}s` : '1m 0s'
-    expect(html).toContain(`Exploration to first quiz:</dt><dd>${expected}`)
+    expect(html).toContain(`Recorded exploration time before first quiz:</dt><dd>${expected}`)
   })
   it('shows the roster for the activity in the URL, with its title and class', async () => {
     const html = renderToStaticMarkup(await Page(props('second')))
@@ -213,17 +213,17 @@ describe('activity student progress page', () => {
     })
     const notStarted = renderToStaticMarkup(<AttemptRoster summary={{ ...report, students: [student({})] }} />)
     expect(notStarted).not.toContain('Exploration started')
-    expect(notStarted).not.toContain('Exploration to first quiz')
+    expect(notStarted).not.toContain('Recorded exploration time before first quiz')
     const exploring = renderToStaticMarkup(<AttemptRoster summary={{ ...report, students: [student({
       stage: 'exploring', explorationStartedAt: null,
     })] }} />)
     expect(exploring).toContain('Start time not recorded')
-    expect(exploring).not.toContain('Exploration to first quiz')
+    expect(exploring).not.toContain('Recorded exploration time before first quiz')
     const historical = renderToStaticMarkup(<AttemptRoster summary={{ ...report, students: [student({
       stage: 'completed', passingQuizAttemptNumber: 1, passingQuizScore: 11, passingQuizTotal: 12,
       passingQuizPercentage: 91.67, completedAt: null,
     })] }} />)
-    expect(historical).toContain('Exploration to first quiz:</dt><dd>Not recorded')
+    expect(historical).toContain('Recorded exploration time before first quiz:</dt><dd>Not recorded')
     expect(historical).toContain('Completed:</dt><dd>Time not recorded')
   })
   it('shows the completion time from the saved record', () => {
