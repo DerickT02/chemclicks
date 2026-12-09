@@ -5,7 +5,6 @@ import type { StudentAssignment } from "@/lib/db/student-assignments";
 import AssignmentAccess from "@/components/assignments/AssignmentAccess";
 const attempts = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/server/student-assignments', () => ({ getAssignmentAttempts: attempts }));
-vi.mock('@/app/(student)/student/assignments/[assignmentId]/AttemptControls', () => ({ default: ({ attemptId, completed }: { attemptId?: string; completed: boolean }) => <button>{!attemptId ? 'Start exploration' : completed ? 'Start a new exploration' : 'Finish exploration'}</button> }));
 const reader = vi.hoisted(() => vi.fn());
 const gate = vi.hoisted(() => vi.fn());
 vi.mock("server-only", () => ({}));
@@ -20,6 +19,7 @@ vi.mock("@/lib/server/student-work-queue", () => ({ getStudentWorkQueue: async (
   } : result;
 } }));
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
   redirect: (path: string) => { throw new Error(`REDIRECT:${path}`); },
   notFound: () => { throw new Error("NOT_FOUND"); },
 }));
@@ -77,26 +77,25 @@ describe("student assignment pages", () => {
     expect(updated.key).toBe(initial.key);
     expect(updated.props.closesAt).toBe("2030-01-01T12:00:00Z");
   });
-  it("keeps the exercise closed until Start exploration creates a saved attempt", async () => {
+  it("renders the exercise immediately with automatic exploration and empty saved history", async () => {
     reader.mockResolvedValue({ status: "ok", assignments: [assignment] });
     const html = renderToStaticMarkup(await page());
-    expect(html.indexOf("Start exploration</button>")).toBeLessThan(html.indexOf("Start exploration above to open"));
-    expect(html).not.toContain("Cylinder exercise");
+    expect(html).toContain("Cylinder exercise");
+    expect(html).not.toMatch(/Start exploration|Finish exploration|Start a new exploration/);
     expect(html).toContain("Saved exploration history");
     expect(html).toContain("<details");
-    expect(html).toContain("Opening the page alone does not record participation");
+    expect(html).toContain("Your exploration is saved automatically");
   });
-  it("places Finish after the exercise and confirms existing saved completion without automatically retrying", async () => {
+  it("keeps the exercise available to review after exploration is saved", async () => {
     reader.mockResolvedValue({ status: "ok", assignments: [assignment] });
     const record = { ...startedExploration, started_at: "2026-01-01T00:00Z" };
     attempts.mockResolvedValue([record]);
-    let html = renderToStaticMarkup(await page());
-    expect(html.indexOf("Finish exploration</button>")).toBeGreaterThan(html.indexOf("Cylinder exercise"));
+    expect(renderToStaticMarkup(await page())).toContain("Cylinder exercise");
     attempts.mockResolvedValue([{ ...record, status: "completed", completed_at: "2026-01-01T01:00Z" }]);
-    html = renderToStaticMarkup(await page());
-    expect(html).toContain("Completion saved.");
-    expect(html).toContain("Start a new exploration");
-    expect(html).not.toContain("Finish exploration</button>");
+    const html = renderToStaticMarkup(await page());
+    expect(html).toContain("Exploration saved.");
+    expect(html).toContain("Cylinder exercise");
+    expect(html).not.toMatch(/Start exploration|Finish exploration|Start a new exploration/);
   });
   it("redirects closed work to read-only history and does not expose future exercises", async () => {
     reader.mockResolvedValue({ status: "ok", assignments: [{ ...assignment, closes_at: "2000-01-01T00:00Z" }] });
@@ -125,13 +124,13 @@ describe("student assignment pages", () => {
     const html = renderToStaticMarkup(await page("bohr"));
     expect(html).toContain("Bohr exercise");
     expect(html).toContain(`Bohr exercise: ${type === "bohr_model_stability" ? "stability" : "intro"}`);
-    expect(html).toContain("Start exploration");
+    expect(html).toContain("Your exploration is saved automatically");
     expect(html).toContain('href="/student/quizzes/bohr?assignmentId=bohr"');
     expect(html).not.toContain("Lewis exercise");
     expect(html).not.toContain("not available yet");
     expect(renderToStaticMarkup(await StudentPage())).toContain("/student/assignments/bohr");
   });
-  it("keeps quiz attempts out of the exploration controls and history while still listing them as quiz history", async () => {
+  it("keeps quiz attempts out of exploration history without gating the exercise on a quiz-first visit", async () => {
     reader.mockResolvedValue({ status: "ok", assignments: [assignment] });
     attempts.mockResolvedValue([{
       id: "quiz", attempt_number: 1, quiz_key: "measurement_cylinder_tenths", instrument: "cylinder", precision_mode: "tenths",
@@ -139,9 +138,8 @@ describe("student assignment pages", () => {
       started_at: "2026-10-01T12:00:00Z", completed_at: "2026-10-01T12:05:00Z",
     }]);
     const html = renderToStaticMarkup(await page());
-    expect(html).toContain("Start exploration");
-    expect(html).toContain("Start exploration above to open this assigned exercise.");
-    expect(html).not.toContain("Cylinder exercise");
+    expect(html).toContain("Cylinder exercise");
+    expect(html).not.toContain("Exploration saved.");
     expect(html).toContain("Saved exploration history (0)");
     expect(html).toContain("4 of 5 correct");
   });

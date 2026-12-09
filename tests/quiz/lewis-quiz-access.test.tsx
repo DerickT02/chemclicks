@@ -35,6 +35,7 @@ vi.mock("@/lib/db/quiz-questions", () => ({
   listQuizQuestions: mocks.listQuestions,
 }));
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
   redirect: (path: string) => { throw new Error(`REDIRECT:${path}`); },
   notFound: () => { throw new Error("NOT_FOUND"); },
 }));

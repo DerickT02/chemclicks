@@ -59,11 +59,11 @@ export default function AssignmentAccess({ closesAt, children, contentType = "ex
       <div role="status" className="space-y-3">
         <p>{contentType === "quiz"
           ? "This quiz is closed. You cannot submit more answers."
-          : "This assignment is no longer available. You cannot save further exploration attempts."}</p>
+          : "This assignment is no longer available. Exploration tracking has stopped."}</p>
         <p className="text-sm text-muted-foreground">
           {contentType === "quiz"
             ? "Quizzes you already finished remain saved. An unfinished quiz is not saved."
-            : "Previously saved exploration attempts are retained. An unconfirmed save should not be treated as completed."}
+            : "You can still view previously saved work in your assignment history."}
         </p>
         <Link href="/student" className="text-foreground underline">Return to assignments</Link>
       </div>
