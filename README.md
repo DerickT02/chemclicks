@@ -51,9 +51,9 @@
 |--------------|--------------|
 | Join a class with a Student ID and classroom code (no password) | Create an account with email verification and password reset |
 | **My assignments** work queue grouped by status | Create classes with a 6-character code (typed or generated) |
-| Start, resume, and finish interactive explorations | Approve pending students individually or all at once |
+| Interactive explorations that save automatically (no start or finish buttons) | Approve pending students individually or all at once |
 | Server-graded Bohr, Lewis, and Measurement quizzes | Assign activities with optional opening and closing dates |
-| Saved attempt and quiz history for each assignment | Live progress summaries and per-student attempt history |
+| Saved attempt and quiz history for each assignment | Live progress, per-student attempt history, and recorded exploration time |
 | Untracked **Practice labs** for free exploration | Disable a class while keeping its roster and history |
 
 **Learning modules**
@@ -61,6 +61,18 @@
 - ⚛️ **Bohr Models** — choose any of elements 1–20 to see its nucleus and electron shells, then explore stability and ionic charge by adjusting protons and electrons.
 - 🧪 **Lewis Structures** — Lewis dot diagrams alongside a mini Bohr model, covalent molecules (H₂, O₂, N₂, H₂O, CO₂, NH₃, CH₄, and more) with single, double, and triple bonds, and charge-balanced ionic compounds (NaCl, MgO, CaF₂, Al₂O₃).
 - 📏 **Measurement Lab** — read a ruler to the tenths and hundredths place, and read a graduated cylinder at the bottom of the meniscus.
+
+**Automatic exploration tracking**
+
+Students don't press buttons to start or finish an exploration. The assignment page tracks it for them:
+
+- **Saved on first use.** As soon as a student clicks, drags, scrolls, or types inside the interactive exercise, ChemClicks saves their exploration participation and shows "Exploration saved." Opening the page alone doesn't count.
+- **Only active time is timed.** While the page is open, it checks in with the server about every 30 seconds. Timing pauses when the tab is hidden, the window loses focus, the device goes offline, or the student is idle for 60 seconds, and it resumes when they return. Time spent in several tabs at once is only counted once.
+- **Timing ends at the first quiz.** When a student starts their first quiz, the recorded time is locked in. Quiz-taking time is never added.
+- **Teachers see the result.** Each student's progress card shows "Recorded exploration time before first quiz" next to their start, quiz, and completion times.
+- **Review stays open.** After an assignment is complete or closed, students can still use the exercise to review, but no more time is recorded.
+
+The server records time with the `record_assignment_exploration` database function, added in `supabase/migrations/20261109000000_automatic_assignment_exploration.sql`. That migration must be applied before this version of the app is deployed.
 
 ---
 
@@ -106,7 +118,7 @@ Further down the dashboard, teachers pick an activity from the catalog, set opti
 ![Assign an activity panel](public/screenshots/teacher-dashboard-activities.png)
 
 #### Student progress for an activity
-Each assigned activity has its own progress page. It shows how many students have completed it and each student's exploration and quiz attempts, and it updates live.
+Each assigned activity has its own progress page, with a dropdown to switch activities and a search box for students. Each student card shows their progress through the steps (started, exploration finished, quiz passed), their quiz score, and when they started exploring. It also shows the **recorded exploration time before their first quiz** and when they took that quiz. The page updates live.
 
 ![Activity student progress page](public/screenshots/teacher-activity-progress.png)
 
@@ -118,12 +130,12 @@ Teachers name the class, add an optional section, and type or generate a six-cha
 ### Student experience
 
 #### My assignments
-After signing in, students see their work queue grouped by status, with buttons to start or resume an exploration and to take the quiz.
+After signing in, students see their work queue grouped by status, with a button to open or resume each assignment and a button to take its quiz.
 
 ![Student My assignments page](public/screenshots/student-assignments.png)
 
 #### An assignment
-An assignment page states the goal, records participation when the student starts and finishes the exploration, and includes the interactive module below.
+An assignment page states the goal and includes the interactive exercise. There are no start or finish buttons: the exploration saves automatically once the student uses the exercise, and "Exploration saved" appears at the top. Below the exercise are the student's saved exploration history, their quiz history, and the quiz itself.
 
 ![Student assignment page](public/screenshots/student-assignment.png)
 
@@ -293,7 +305,7 @@ npm run lint             # ESLint
 npm test -- tests/auth/student-login.test.ts --reporter=verbose
 ```
 
-A passing run currently reports **125 test files and 1,458 tests**.
+A passing run currently reports **127 test files and 1,480 tests**.
 
 On Windows, `tests/routes/error-http-status.test.ts` symlinks `node_modules`
 into a temporary app, which needs **Developer Mode** enabled (or an
@@ -336,7 +348,7 @@ Mocked tests do not certify browser or deployed-RPC behavior, and no browser/E2E
 
 1. **Public pages:** `/`, `/login/teacher`, `/login/student`, and `/help` load with no console or server errors.
 2. **Teacher flow:** sign in with a verified test teacher, open the Classrooms dashboard, copy a class code, view the roster, and open an assigned activity's progress.
-3. **Student flow:** sign in with an approved test student, open **My assignments**, start and finish an exploration, submit a quiz, and view the saved history.
+3. **Student flow:** sign in with an approved test student, open **My assignments**, use an assignment's exercise until "Exploration saved" appears, submit a quiz, and view the saved history. Then, as the teacher, confirm the student's card shows a recorded exploration time.
 4. **Practice labs:** open the Bohr Models, Lewis Structures, and Measurement labs and confirm they respond to clicks.
 
 ### Error response statuses
