@@ -62,18 +62,6 @@
 - 🧪 **Lewis Structures** — Lewis dot diagrams alongside a mini Bohr model, covalent molecules (H₂, O₂, N₂, H₂O, CO₂, NH₃, CH₄, and more) with single, double, and triple bonds, and charge-balanced ionic compounds (NaCl, MgO, CaF₂, Al₂O₃).
 - 📏 **Measurement Lab** — read a ruler to the tenths and hundredths place, and read a graduated cylinder at the bottom of the meniscus.
 
-**Automatic exploration tracking**
-
-Students don't press buttons to start or finish an exploration. The assignment page tracks it for them:
-
-- **Saved on first use.** As soon as a student clicks, drags, scrolls, or types inside the interactive exercise, ChemClicks saves their exploration participation and shows "Exploration saved." Opening the page alone doesn't count.
-- **Only active time is timed.** While the page is open, it checks in with the server about every 30 seconds. Timing pauses when the tab is hidden, the window loses focus, the device goes offline, or the student is idle for 60 seconds, and it resumes when they return. Time spent in several tabs at once is only counted once.
-- **Timing ends at the first quiz.** When a student starts their first quiz, the recorded time is locked in. Quiz-taking time is never added.
-- **Teachers see the result.** Each student's progress card shows "Recorded exploration time before first quiz" next to their start, quiz, and completion times.
-- **Review stays open.** After an assignment is complete or closed, students can still use the exercise to review, but no more time is recorded.
-
-The server records time with the `record_assignment_exploration` database function, added in `supabase/migrations/20261109000000_automatic_assignment_exploration.sql`. That migration must be applied before this version of the app is deployed.
-
 ---
 
 ## 🖼️ Screenshots
